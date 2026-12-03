@@ -36,6 +36,7 @@ import { formatCop } from "@/lib/currency";
 import { NEXT_WEEK_ENABLED, isWeekOffsetEnabled } from "@/lib/feature-flags";
 import { GlobalServices } from "@/components/admin/global-services";
 import { WeekDayLabel } from "@/components/shared/week-day-label";
+import { PromotionToggle } from "@/components/admin/promotion-toggle";
 import type { GlobalService } from "@/types";
 
 const AdminLaborSchedules = dynamic(
@@ -1527,6 +1528,7 @@ export function AdminDashboard({
             <p className="mt-3 text-sm text-sand/70">{adminEmail}</p>
           </div>
           <div className="flex flex-wrap gap-3">
+            <PromotionToggle />
             <SignOutButton context="admin" redirectTo="/auth/login?next=/admin-vip" />
           </div>
         </div>

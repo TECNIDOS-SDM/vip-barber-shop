@@ -70,8 +70,7 @@ test('public flow requires the same active catalog for every barber', () => {
 
   assert.match(booking, /liveServices\.filter\(\(service\) => service\.activo\)/);
   assert.match(booking, /const hasServices = activeServices\.length > 0/);
-  assert.match(booking, /const serviceStep = 2/);
-  assert.match(booking, /const dateStep = hasAdditionalServices \? 4 : 3/);
+  assert.match(booking, /const dateStep = 2;\s*const hourStep = 3;\s*const serviceStep = 4;/);
   assert.match(booking, /No hay servicios disponibles para reservar en este momento\./);
   assert.match(booking, /setSelectedService\(null\)/);
   assert.doesNotMatch(booking, /service\.barbero_id/);

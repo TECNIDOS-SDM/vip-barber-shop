@@ -183,11 +183,11 @@ export function BookingShell({
   );
   const hasAdditionalServices = hasServices && activeAdditionalServices.length > 0;
   const hadAdditionalServicesRef = useRef(hasAdditionalServices);
-  const serviceStep = 2;
-  const additionalSelectionStep = hasAdditionalServices ? 3 : null;
-  const dateStep = hasAdditionalServices ? 4 : 3;
-  const hourStep = dateStep + 1;
-  const detailsStep = hourStep + 1;
+  const dateStep = 2;
+  const hourStep = 3;
+  const serviceStep = 4;
+  const additionalSelectionStep = hasAdditionalServices ? 5 : null;
+  const detailsStep = hasAdditionalServices ? 6 : 5;
   const totalSteps = detailsStep;
 
   useEffect(() => {
@@ -210,7 +210,7 @@ export function BookingShell({
         setSelectedService(null);
         setSelectedDate("");
         setSelectedHour("");
-        setCurrentStep(2);
+        setCurrentStep(dateStep);
       }
       return;
     }
@@ -222,7 +222,7 @@ export function BookingShell({
       setSelectedService(null);
       setSelectedDate("");
       setSelectedHour("");
-      setCurrentStep(2);
+      setCurrentStep(dateStep);
     } else if (currentService !== selectedService) {
       setSelectedService(currentService);
     }
@@ -237,10 +237,12 @@ export function BookingShell({
 
       if (hadAdditionalServicesRef.current) {
         setCurrentStep((step) => {
-          if (step === 3) return 3;
-          return step >= 4 ? step - 1 : step;
+          if (step === 5) return 5;
+          return step >= 6 ? step - 1 : step;
         });
       }
+    } else if (!hadAdditionalServicesRef.current) {
+      setCurrentStep((step) => step >= 5 ? step + 1 : step);
     }
 
     hadAdditionalServicesRef.current = hasAdditionalServices;
@@ -510,7 +512,7 @@ export function BookingShell({
     setSelectedAdditionalServices([]);
     setClienteNombre("");
     setClienteWhatsapp("");
-    setCurrentStep(2);
+    setCurrentStep(dateStep);
   }
 
   function goBack() {
@@ -518,7 +520,7 @@ export function BookingShell({
       return;
     }
 
-    if (currentStep === 2) {
+    if (currentStep === dateStep) {
       resetBookingFlow();
       return;
     }
@@ -528,14 +530,10 @@ export function BookingShell({
       return;
     }
 
-    if (currentStep === dateStep) {
-      setSelectedDate("");
-      setCurrentStep(additionalSelectionStep ?? serviceStep ?? 1);
-      return;
-    }
-
-    if (currentStep === detailsStep) {
+    if (currentStep === hourStep) {
       setSelectedHour("");
+      setCurrentStep(dateStep);
+      return;
     }
 
     setCurrentStep((current) => current - 1);
@@ -571,7 +569,7 @@ export function BookingShell({
 
     if (!selectedService) {
       toast.error("Selecciona un servicio antes de confirmar.");
-      setCurrentStep(2);
+      setCurrentStep(serviceStep);
       return;
     }
 
@@ -821,7 +819,7 @@ export function BookingShell({
                         type="button"
                         onClick={() => {
                           setSelectedService(service);
-                          setCurrentStep(additionalSelectionStep ?? dateStep);
+                          setCurrentStep(additionalSelectionStep ?? detailsStep);
                         }}
                         className={cn(
                           "rounded-2xl border p-4 text-left transition",
@@ -880,7 +878,7 @@ export function BookingShell({
                   <div className="mt-4">
                     <button
                       type="button"
-                      onClick={() => setCurrentStep(dateStep)}
+                      onClick={() => setCurrentStep(detailsStep)}
                       className="w-full rounded-2xl bg-accent px-4 py-3 text-sm font-bold text-ink"
                     >
                       {selectedAdditionalServices.length ? "Continuar" : "Omitir"}
@@ -908,6 +906,7 @@ export function BookingShell({
                           disabled={isPastDay}
                           onClick={() => {
                             if (isPastDay) return;
+                            if (selectedDate !== day.isoDate) setSelectedHour("");
                             setSelectedDate(day.isoDate);
                             setCurrentStep(hourStep);
                           }}
@@ -959,7 +958,7 @@ export function BookingShell({
                               onClick={() => {
                                 if (slotState.busy) return;
                                 setSelectedHour(hour);
-                                setCurrentStep(detailsStep);
+                                setCurrentStep(serviceStep);
                               }}
                               className={cn(
                                 "w-full rounded-2xl px-4 py-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-100",

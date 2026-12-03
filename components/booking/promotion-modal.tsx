@@ -1,12 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
 import { shouldShowWednesdayPromotion } from "@/lib/promotion-day";
 
-export function PromotionModal() {
-  const [isOpen, setIsOpen] = useState(() => shouldShowWednesdayPromotion());
+export function PromotionModal({ enabled }: { enabled: boolean }) {
+  const enabledRef = useRef(enabled);
+  const [isOpen, setIsOpen] = useState(() => enabled && shouldShowWednesdayPromotion());
+
+  useEffect(() => {
+    let active = true;
+
+    const refreshPromotionState = async () => {
+      try {
+        const response = await fetch("/api/public-promotion", { cache: "no-store" });
+        if (!response.ok) return;
+        const payload = await response.json();
+        const nextEnabled = payload.enabled === true;
+        if (!active || nextEnabled === enabledRef.current) return;
+
+        enabledRef.current = nextEnabled;
+        setIsOpen(nextEnabled && shouldShowWednesdayPromotion());
+      } catch {
+        // Keep the last known public setting when a refresh is unavailable.
+      }
+    };
+
+    const interval = window.setInterval(() => void refreshPromotionState(), 30000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void refreshPromotionState();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;

@@ -42,9 +42,9 @@ test('admin CRUD is server-authorized and preserves used additional services', (
 
 test('public booking offers optional additions directly after a main service exists', () => {
   assert.match(booking, /const hasAdditionalServices = hasServices && activeAdditionalServices\.length > 0/);
-  assert.match(booking, /const additionalSelectionStep = hasAdditionalServices \? 3 : null/);
+  assert.match(booking, /const dateStep = 2;[\s\S]*const hourStep = 3;[\s\S]*const serviceStep = 4;[\s\S]*const additionalSelectionStep = hasAdditionalServices \? 5 : null/);
   assert.match(booking, /currentStep === additionalSelectionStep/);
-  assert.match(booking, /onClick=\{\(\) => setCurrentStep\(dateStep\)\}/);
+  assert.match(booking, /onClick=\{\(\) => setCurrentStep\(detailsStep\)\}/);
   assert.match(booking, /selectedAdditionalServices\.length \? "Continuar" : "Omitir"/);
   assert.doesNotMatch(booking, /¿DESEAS AGREGAR SERVICIOS ADICIONALES\?|Selecciona al menos un servicio adicional o vuelve y elige No\./);
   assert.match(booking, /setSelectedAdditionalServices\(\[\]\)/);

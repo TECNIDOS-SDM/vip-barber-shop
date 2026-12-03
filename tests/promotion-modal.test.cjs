@@ -22,18 +22,21 @@ new Function('module', 'exports', compiledPromotionDay)(
 const { shouldShowWednesdayPromotion } = promotionDayModule.exports;
 
 test('promotion is mounted as an overlay and never inserted into the booking layout', () => {
-  assert.match(page, /<PromotionModal \/>/);
-  assert.match(page, /<main[^>]*>\s*<PromotionModal \/>/);
+  assert.match(page, /<PromotionModal enabled=\{promotionEnabled\} \/>/);
+  assert.match(page, /<main[^>]*>\s*<PromotionModal enabled=\{promotionEnabled\} \/>/);
   assert.doesNotMatch(page, /promocion-miercoles-2x1\.png/);
   assert.match(modal, /fixed inset-0 z-\[100\]/);
   assert.match(modal, /src="\/promocion-miercoles-2x1\.png"/);
 });
 
-test('promotion opens on every full mount and closes only in local component state', () => {
-  assert.match(modal, /useState\(\(\) => shouldShowWednesdayPromotion\(\)\)/);
+test('promotion starts from the persistent setting and can be refreshed without redeploy', () => {
+  assert.match(page, /<PromotionModal enabled=\{promotionEnabled\} \/>/);
+  assert.match(modal, /useState\(\(\) => enabled && shouldShowWednesdayPromotion\(\)\)/);
+  assert.match(modal, /fetch\("\/api\/public-promotion", \{ cache: "no-store" \}\)/);
+  assert.match(modal, /setInterval\(\(\) => void refreshPromotionState\(\), 30000\)/);
   assert.match(modal, /onClick=\{\(\) => setIsOpen\(false\)\}/);
   assert.match(modal, /if \(!isOpen\) return null/);
-  assert.doesNotMatch(modal, /localStorage|sessionStorage|document\.cookie|supabase/i);
+  assert.doesNotMatch(modal, /localStorage|sessionStorage|document\.cookie|service_role/i);
 });
 
 test('promotion is visible only on Wednesdays in Colombia', () => {
