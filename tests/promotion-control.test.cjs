@@ -33,6 +33,27 @@ test('admin reads and changes the flag only through the existing administrator g
   assert.match(dashboard, /<PromotionToggle \/>/);
 });
 
+test('admin toggle distinguishes initial loading from real read errors and retries safely', () => {
+  assert.match(toggle, /type PromotionLoadState = "loading" \| "unavailable" \| "ready"/);
+  assert.match(toggle, /setLoadState\("loading"\)/);
+  assert.match(toggle, /loadState === "unavailable" \? "No disponible"/);
+  assert.match(toggle, /Cargando promoción/);
+  assert.match(toggle, /disabled=\{saving \|\| loadState !== "ready"\}/);
+  assert.match(toggle, /window\.addEventListener\("online"/);
+  assert.match(toggle, /document\.addEventListener\("visibilitychange"/);
+  assert.match(toggle, /requestInFlight\.current/);
+  assert.match(toggle, /removeEventListener\("online"/);
+  assert.match(toggle, /removeEventListener\("visibilitychange"/);
+  assert.match(toggle, /invisible col-start-1 row-start-1/);
+});
+
+test('admin toggle changes the displayed flag only after a successful boolean response', () => {
+  assert.match(toggle, /if \(!response\.ok\) throw new Error\(payload\.error \?\? "No fue posible guardar la promoción\."\)/);
+  assert.match(toggle, /if \(typeof payload\.enabled !== "boolean"\)/);
+  assert.match(toggle, /setEnabled\(payload\.enabled\)/);
+  assert.match(toggle, /catch \(error\) \{\s*toast\.error/);
+});
+
 test('public surface returns only the enabled boolean and modal preserves Wednesday-only content', () => {
   assert.match(settings, /select\("miercoles_2x1_activa"\)/);
   assert.match(settings, /return !error && data\?\.miercoles_2x1_activa === true/);
