@@ -1072,7 +1072,7 @@ export function BookingShell({
                   </button>
                 </>
               ) : null}
-              {currentStep >= dateStep && currentStep <= detailsStep ? (
+              {currentStep === dateStep ? (
                 <button
                   type="button"
                   disabled={isWeekLoading || !NEXT_WEEK_ENABLED}

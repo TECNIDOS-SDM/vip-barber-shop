@@ -21,3 +21,17 @@ test('date/hour selections and reservation submission retain existing validation
   assert.match(booking, /RESERVATION_WHATSAPP_NUMBER/);
   assert.match(booking, /openReservationWhatsApp/);
 });
+
+test('public week switch is rendered only while selecting a day', () => {
+  const switchIndex = booking.indexOf('onClick={() => void switchVisibleWeek');
+  const switchConditionIndex = booking.lastIndexOf('{currentStep === dateStep ? (', switchIndex);
+  const switchConditionEnd = booking.indexOf(': null}', switchIndex);
+
+  assert.notEqual(switchIndex, -1);
+  assert.notEqual(switchConditionIndex, -1);
+  assert.notEqual(switchConditionEnd, -1);
+  const switchBlock = booking.slice(switchConditionIndex, switchConditionEnd);
+  assert.match(switchBlock, /aria-busy=\{isWeekLoading\}/);
+  assert.match(switchBlock, /activeWeekOffset === 0 \? "Próxima semana" : "Semana actual"/);
+  assert.doesNotMatch(switchBlock, /currentStep >= dateStep|currentStep <= detailsStep/);
+});
